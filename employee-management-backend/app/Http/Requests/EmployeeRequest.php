@@ -39,7 +39,7 @@ class EmployeeRequest extends FormRequest
             'shift_end_time'         => ['nullable', 'date_format:H:i'],
             'shift_required_minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'hire_date'       => ['required', 'date'],
-            'salary'          => ['nullable', 'numeric', 'min:0', 'max:99999999.99'], // decimal(10,2) column limit
+            'salary'          => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99'], // decimal(15,2) column limit
             'status'          => ['sometimes', 'in:active,inactive'],
             'role'            => ['sometimes', 'in:employee,hr'],
         ];

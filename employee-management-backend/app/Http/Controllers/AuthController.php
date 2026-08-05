@@ -12,6 +12,7 @@ use App\Services\AuthService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
@@ -59,7 +60,13 @@ class AuthController extends Controller
             return $this->error('Password reset is disabled for administrator accounts.', 403);
         }
 
-        $status = Password::sendResetLink($request->only('email'));
+        try {
+            $status = Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            // Surface the real transport failure in the logs instead of a bare 500.
+            Log::error('Password reset mail failed for ' . $request->email . ': ' . $e->getMessage());
+            return $this->error('Unable to send reset link. Please try again later.', 500);
+        }
 
         if ($status !== Password::RESET_LINK_SENT) {
             return $this->error('Unable to send reset link.', 400);
